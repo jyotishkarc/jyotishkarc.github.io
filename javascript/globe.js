@@ -163,6 +163,9 @@
     if (!S) return;
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     ctx.clearRect(0, 0, S, S);
+    // too small to draw (a squeezed window, or a layout still settling): skip
+    // the frame rather than let the radius go negative
+    if (R < 6) { screenPts = []; return; }
     // atmosphere: a faint glow just outside the rim
     var dk = isDark(), atm = ctx.createRadialGradient(cx, cy, R * 0.985, cx, cy, R + 5.5);
     atm.addColorStop(0, dk ? "rgba(170,150,255,0.24)" : "rgba(120,95,220,0.16)");
