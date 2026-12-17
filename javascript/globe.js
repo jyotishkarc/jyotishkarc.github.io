@@ -39,6 +39,7 @@
     border: "rgba(29,27,41,0.26)",
     marker: "#5b3cc4",
     markerHalo: "rgba(91,60,196,0.34)",
+    markerEdge: "rgba(255,255,255,0.85)",  // hairline around each dot
     night: [52, 40, 112, 0.15],        // rgb + max alpha of the night side
     lights: "#d08a1e",                 // visitor markers that are in darkness
     lightsHalo: "rgba(232,160,48,0.3)"
@@ -55,6 +56,7 @@
     border: "rgba(232,228,245,0.26)",
     marker: "#c4b5ff",
     markerHalo: "rgba(196,181,255,0.32)",
+    markerEdge: "rgba(24,21,38,0.85)",
     night: [4, 3, 12, 0.5],
     lights: "#ffd27f",
     lightsHalo: "rgba(255,200,110,0.32)"
@@ -215,34 +217,54 @@
     ctx.fillStyle = limb;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
 
-    // visitor markers: small diamonds with a soft, steady glow, sized by sqrt(count)
+    // visitor markers: small, crisp diamonds sized by sqrt(count), each with a
+    // faint glow and a hairline edge in the globe's own colour, so dots that
+    // overlap (busy regions like the US) stay distinct. Glows go down first,
+    // then the diamonds, largest first, so a small dot is never hidden by a
+    // big neighbour.
     screenPts = [];
+    var vis = [];
     for (var j = 0; j < points.length; j++) {
       var pt = points[j], o = scr(rot(pt.lon, pt.lat));
       if (o.z <= 0.04) continue;
-      var a = Math.min(1, o.z * 4), s = 2.2 + 2.6 * Math.sqrt(pt.count / maxCount);
-      // after dark, a visitor's city glows warm, like city lights
-      var lit = darkness(sv.x * o.x + sv.y * o.y + sv.z * o.z) > 0.5;
-      var gr = s * 2.7, glow = ctx.createRadialGradient(o.sx, o.sy, 0, o.sx, o.sy, gr);
-      var hc = lit ? C.lightsHalo : C.markerHalo;
+      vis.push({
+        pt: pt, o: o,
+        a: Math.min(1, o.z * 4),
+        s: 2.1 + 1.9 * Math.sqrt(pt.count / maxCount),
+        // after dark, a visitor's city glows warm, like city lights
+        lit: darkness(sv.x * o.x + sv.y * o.y + sv.z * o.z) > 0.5
+      });
+    }
+    vis.sort(function (p, q) { return q.s - p.s; });
+    vis.forEach(function (m) {                        // 1. the glows
+      var gr = m.s * 2.4, hc = m.lit ? C.lightsHalo : C.markerHalo;
+      var glow = ctx.createRadialGradient(m.o.sx, m.o.sy, 0, m.o.sx, m.o.sy, gr);
       glow.addColorStop(0, hc);
       glow.addColorStop(1, hc.replace(/[\d.]+\)$/, "0)"));   // same colour, fully clear
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = m.a * 0.75;
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(o.sx, o.sy, gr, 0, 2 * Math.PI); ctx.fill();
-      ctx.fillStyle = lit ? C.lights : C.marker;
+      ctx.beginPath(); ctx.arc(m.o.sx, m.o.sy, gr, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.lineJoin = "round";
+    vis.forEach(function (m) {                        // 2. the diamonds, largest first
+      var x = m.o.sx, y = m.o.sy, sz = m.s;
+      ctx.globalAlpha = m.a;
       ctx.beginPath();
-      ctx.moveTo(o.sx, o.sy - s); ctx.lineTo(o.sx + s, o.sy);
-      ctx.lineTo(o.sx, o.sy + s); ctx.lineTo(o.sx - s, o.sy);
-      ctx.closePath(); ctx.fill();
-      if (state.focus && pt.cc === state.focus) {       // picked in the list: a fine ring
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = lit ? C.lights : C.marker;
-        ctx.beginPath(); ctx.arc(o.sx, o.sy, s + 4.5, 0, 2 * Math.PI); ctx.stroke();
+      ctx.moveTo(x, y - sz); ctx.lineTo(x + sz, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz, y);
+      ctx.closePath();
+      ctx.lineWidth = 1.6;                            // the edge sits just outside the dot:
+      ctx.strokeStyle = C.markerEdge;                 // stroke first, then fill over its inner half
+      ctx.stroke();
+      ctx.fillStyle = m.lit ? C.lights : C.marker;
+      ctx.fill();
+      if (state.focus && m.pt.cc === state.focus) {   // picked in the list: a fine ring
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = m.lit ? C.lights : C.marker;
+        ctx.beginPath(); ctx.arc(x, y, sz + 3.5, 0, 2 * Math.PI); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
-      screenPts.push({ x: o.sx, y: o.sy, r: Math.max(s + 3, 6), pt: pt });
-    }
+      screenPts.push({ x: x, y: y, r: Math.max(sz + 3, 6), pt: m.pt });
+    });
+    ctx.globalAlpha = 1;
   }
 
   /* ---- loop: always turning ------------------------------------------- */
