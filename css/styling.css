@@ -492,17 +492,20 @@ p {
     max-width: 370px;
     min-width: 200px;
     height: auto;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.92);
+    transform: scale(0.92);
     padding: 3px;
-
-    transition: transform 0.35s ease, box-shadow 0.25s ease;
+    /* the hover border, invisible at rest so it can fade in (same shape, no colour) */
+    box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0),
+        0 0 4px 4px rgba(177, 157, 231, 0),
+        0 10px 25px rgba(0, 0, 0, 0);
+    transition: box-shadow 0.55s cubic-bezier(0.25, 0.6, 0.3, 1);
     /* flex-shrink: 0.2; */
 }
 
+/* on hover the photo stays still; only its lavender border fades in */
 .photo:hover .profile_image {
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.94);
-
-    box-shadow: 
+    box-shadow:
         0 0 0 2px white,        /* gap color */
         0 0 4px 4px #b19de7,      /* actual border color */
         0 10px 25px rgba(0,0,0,0.12);
@@ -519,32 +522,6 @@ p {
 
 }
 
-.photo:hover + .icon-stack {
-    transform: translateY(10px) scale(0.92);
-}
-
-/* ---- The photo, with depth (javascript/photo-tilt.js) ----
-   On devices with a mouse the photo tilts very slightly toward the cursor
-   (at most 3 degrees) while a soft band of light slides across it, like light
-   on a glossy print; it eases back when the pointer leaves. The script only
-   sets the angles, and lays the light exactly over the picture. */
-.photo.is-tilting .profile_image { transition: transform 0.14s ease-out, box-shadow 0.25s ease; }
-.photo.is-settling .profile_image { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease; }
-.photo-sheen {
-    position: absolute;
-    box-sizing: border-box;
-    padding: 3px;                           /* match the image's padding, so the light stays on the picture */
-    border-radius: 15%;
-    background: linear-gradient(110deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.3) 47%, rgba(255, 255, 255, 0.1) 54%, rgba(255, 255, 255, 0) 64%)
-                var(--sheen, 50%) 0 / 300% 100% no-repeat content-box;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.92);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.35s ease, opacity 0.5s ease;
-}
-.photo:hover .photo-sheen { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.94); opacity: 1; }
-.photo.is-tilting .photo-sheen { transition: transform 0.14s ease-out, opacity 0.5s ease; }
-.photo.is-settling .photo-sheen { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease; }
 
 
 
@@ -1518,12 +1495,10 @@ html[data-theme="dark"] .last-updated { color: #908ca3; }
 
 
 /* ---- Light that follows the pointer (javascript/spotlight.js) ----
-   Publication cards and the News box catch a soft glow at the cursor, as if
-   a reading lamp were passing over paper: brightest along the border, with
-   a faint wash inside. Mouse only; off for reduced motion. */
+   Publication cards and the News box: the border lights up softly in violet
+   near the cursor. Mouse only; off for reduced motion. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .publication-card, .news-box { position: relative; }
-  .publication-card::before, .news-box::before,
   .publication-card::after, .news-box::after {
     content: "";
     position: absolute;
@@ -1533,19 +1508,14 @@ html[data-theme="dark"] .last-updated { color: #908ca3; }
     opacity: 0;
     transition: opacity 0.45s ease;
   }
-  /* the wash */
-  .publication-card::before, .news-box::before {
-    background: radial-gradient(340px circle at var(--sx, 50%) var(--sy, 50%), rgba(124, 92, 230, 0.085), transparent 70%);
-  }
   /* the lit edge: the same light, masked to a thin ring just inside the border */
   .publication-card::after, .news-box::after {
     padding: 1.5px;
-    background: radial-gradient(250px circle at var(--sx, 50%) var(--sy, 50%), rgba(124, 92, 230, 0.85), transparent 70%);
+    background: radial-gradient(250px circle at var(--sx, 50%) var(--sy, 50%), rgba(124, 92, 230, 0.75), transparent 70%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
             mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
-  .publication-card:hover::before, .news-box:hover::before,
   .publication-card:hover::after, .news-box:hover::after { opacity: 1; }
 }
 
