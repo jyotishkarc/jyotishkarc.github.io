@@ -80,8 +80,8 @@ html[data-theme="dark"] #mobileMenuToggle { color: var(--dm-text); }
 
 /* ---- homepage left column ---- */
 html[data-theme="dark"] .profile_image { filter: brightness(0.94); }
-html[data-theme="dark"] .photo-sheen {
-  background-image: linear-gradient(110deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.17) 47%, rgba(255, 255, 255, 0.06) 54%, rgba(255, 255, 255, 0) 64%);
+html[data-theme="dark"] .profile_image {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0), 0 0 4px 4px rgba(143, 123, 224, 0), 0 10px 25px rgba(0, 0, 0, 0);
 }
 html[data-theme="dark"] .photo:hover .profile_image {
   box-shadow: 0 0 0 2px var(--dm-bg), 0 0 4px 4px #8f7be0, 0 10px 25px rgba(0, 0, 0, 0.5);
@@ -336,12 +336,9 @@ html[data-theme="dark"] body { background: transparent; }
 html:not([data-theme="dark"]) .header-sky { display: none; }
 @media print { #night-sky, .header-sky { display: none; } }
 
-/* light that follows the pointer: a little brighter on the dark surfaces */
+/* light that follows the pointer: the lit edge, a little brighter on the dark surfaces */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html[data-theme="dark"] .publication-card::before, html[data-theme="dark"] .news-box::before {
-    background: radial-gradient(340px circle at var(--sx, 50%) var(--sy, 50%), rgba(169, 150, 255, 0.11), transparent 70%);
-  }
   html[data-theme="dark"] .publication-card::after, html[data-theme="dark"] .news-box::after {
-    background: radial-gradient(250px circle at var(--sx, 50%) var(--sy, 50%), rgba(196, 182, 255, 0.95), transparent 70%);
+    background: radial-gradient(250px circle at var(--sx, 50%) var(--sy, 50%), rgba(196, 182, 255, 0.85), transparent 70%);
   }
 }
