@@ -1576,3 +1576,20 @@ html[data-theme="dark"] .last-updated { color: #908ca3; }
   /* footer: readable copyright and "last updated" lines */
   .footer { font-size: 0.74em; }
 }
+/* Narrow phones only: let long words break at a hyphen when a justified line
+   would otherwise open up wide gaps. Kept rare on purpose: only words of 10+
+   letters, at least 4 letters on each side of the break, and never on two
+   lines in a row (where the browser supports these limits). */
+@media (max-width: 600px) {
+  .text-content > p {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+    -webkit-hyphenate-limit-lines: 1;
+    hyphenate-limit-lines: 1;
+  }
+  /* compounds like "high-dimensional" break only at their own hyphen */
+  .text-content .nohy { -webkit-hyphens: manual; hyphens: manual; }
+}
